@@ -1,0 +1,2 @@
+precision@10,recall@10,ndcg@10,coverage,n_users_evaluated
+0.1157,0.0946,0.1395,0.0297,197
