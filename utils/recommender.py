@@ -1,6 +1,6 @@
 """
-recommender.py — Item-Based Collaborative Filtering Engine
-Amazon CF Recommender — Big Data Edition
+recommender.py  Item-Based Collaborative Filtering Engine
+Amazon CF Recommender  Big Data Edition
 
 This module implements the ItemBasedCF class that:
 1. Loads pre-computed item-item similarity matrix (built offline by PySpark)
@@ -61,8 +61,8 @@ class ItemBasedCF:
         Load the pre-computed similarity model.
 
         Supports two formats:
-        1. Pickle (.pkl) — Fast Python-native loading, ideal for Streamlit
-        2. Parquet (.parquet) — Spark-native format, can be read back into Spark
+        1. Pickle (.pkl)  Fast Python-native loading, ideal for Streamlit
+        2. Parquet (.parquet)  Spark-native format, can be read back into Spark
 
         Args:
             pickle_path: Path to the pickle model file
@@ -198,11 +198,11 @@ class ItemBasedCF:
 
         Algorithm (Amazon-style weighted aggregation):
         For each candidate item, compute a weighted score:
-            score(candidate) = Σ sim(candidate, rated_item) × user_rating(rated_item)
+            score(candidate) =  sim(candidate, rated_item)  user_rating(rated_item)
         Then rank candidates by score and return top-N.
 
         Args:
-            user_ratings: Dict mapping item_id → rating (e.g., {1: 5.0, 50: 3.5})
+            user_ratings: Dict mapping item_id  rating (e.g., {1: 5.0, 50: 3.5})
             top_n: Number of recommendations
             exclude_rated: Whether to exclude items the user already rated
 

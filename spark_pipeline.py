@@ -1,6 +1,6 @@
 """
-spark_pipeline.py — PySpark Offline Pipeline
-Amazon CF Recommender — Big Data Edition
+spark_pipeline.py  PySpark Offline Pipeline
+Amazon CF Recommender  Big Data Edition
 
 This is the OFFLINE pipeline that performs the heavy computation:
 1. Loads the MovieLens dataset into Spark DataFrames
@@ -51,7 +51,7 @@ from utils.data_loader import (
 from utils.evaluator import RecommenderEvaluator
 
 
-# ── Configuration ───────────────────────────────────────────────────────────
+#  Configuration 
 MIN_RATINGS_PER_ITEM = 20       # Items with fewer ratings are filtered out (reduces noise)
 MIN_RATINGS_PER_USER = 5        # Users with fewer ratings are filtered out
 MAX_SIMILAR_ITEMS = 50          # Keep top-N most similar items per item
@@ -68,7 +68,7 @@ def filter_sparse_data(
     Filter out items and users with too few ratings.
 
     Big Data Insight: Sparsity is the #1 challenge in collaborative filtering.
-    A user-item matrix with 25M ratings across 160K users × 60K items is
+    A user-item matrix with 25M ratings across 160K users  60K items is
     ~99.7% empty. Filtering reduces noise and computation cost.
 
     Args:
@@ -79,7 +79,7 @@ def filter_sparse_data(
     Returns:
         Filtered DataFrame
     """
-    print(f"  📏 Original dataset: {df.count():,} ratings")
+    print(f"   Original dataset: {df.count():,} ratings")
 
     # Filter items with enough ratings
     item_counts = df.groupBy("movieId").count()
@@ -91,7 +91,7 @@ def filter_sparse_data(
     active_users = user_counts.filter(F.col("count") >= min_user_ratings)
     df = df.join(active_users.select("userId"), on="userId", how="inner")
 
-    print(f"  📏 After filtering: {df.count():,} ratings")
+    print(f"   After filtering: {df.count():,} ratings")
 
     return df
 
@@ -108,16 +108,16 @@ def compute_cosine_similarity(
 
     1. SELF-JOIN: For each user, join their ratings with themselves to create
        all (item_i, item_j) pairs that share at least one user.
-       This is the most expensive operation — O(n²) item pairs per user.
+       This is the most expensive operation  O(n) item pairs per user.
 
     2. AGGREGATION: For each item pair, compute:
-       - dot_product = Σ(rating_i × rating_j)  — numerator of cosine
-       - norm_i = √Σ(rating_i²)                — denominator part 1
-       - norm_j = √Σ(rating_j²)                — denominator part 2
-       - n_common = count of shared users       — for filtering
+       - dot_product = (rating_i  rating_j)   numerator of cosine
+       - norm_i = (rating_i)                 denominator part 1
+       - norm_j = (rating_j)                 denominator part 2
+       - n_common = count of shared users        for filtering
 
     3. COSINE SIMILARITY:
-       sim(i, j) = dot_product / (norm_i × norm_j)
+       sim(i, j) = dot_product / (norm_i  norm_j)
 
     4. TOP-K: Keep only the top-K most similar items per item using a
        window function (distributed top-K selection).
@@ -136,16 +136,16 @@ def compute_cosine_similarity(
     Returns:
         DataFrame with columns [item_i, item_j, similarity, n_common]
     """
-    print("\n  🔄 Step 1/4: Computing item norms...")
+    print("\n   Step 1/4: Computing item norms...")
     start_time = time.time()
 
-    # Cache the ratings DataFrame — it's used multiple times
+    # Cache the ratings DataFrame  it's used multiple times
     # Big Data Concept: PERSIST stores the DataFrame in memory (or disk)
     # across Spark jobs, avoiding recomputation of the lineage DAG
     ratings_df = ratings_df.select("userId", "movieId", "rating").cache()
     ratings_df.count()  # Force cache materialization
 
-    # Pre-compute L2 norms for each item: ||item|| = √(Σ rating²)
+    # Pre-compute L2 norms for each item: ||item|| = ( rating)
     item_norms = (
         ratings_df
         .groupBy("movieId")
@@ -155,9 +155,9 @@ def compute_cosine_similarity(
     item_norms.count()
 
     elapsed = time.time() - start_time
-    print(f"    ✅ Norms computed in {elapsed:.1f}s")
+    print(f"     Norms computed in {elapsed:.1f}s")
 
-    print("  🔄 Step 2/4: Self-joining for item pairs (this is the heavy shuffle)...")
+    print("   Step 2/4: Self-joining for item pairs (this is the heavy shuffle)...")
     start_time = time.time()
 
     # Self-join: find all (item_i, item_j) pairs rated by the same user
@@ -179,9 +179,9 @@ def compute_cosine_similarity(
     )
 
     elapsed = time.time() - start_time
-    print(f"    ✅ Self-join prepared in {elapsed:.1f}s (lazy — actual shuffle happens next)")
+    print(f"     Self-join prepared in {elapsed:.1f}s (lazy  actual shuffle happens next)")
 
-    print("  🔄 Step 3/4: Computing cosine similarity (distributed aggregation)...")
+    print("   Step 3/4: Computing cosine similarity (distributed aggregation)...")
     start_time = time.time()
 
     # Aggregate: compute dot product and count for each item pair
@@ -210,12 +210,12 @@ def compute_cosine_similarity(
     )
 
     elapsed = time.time() - start_time
-    print(f"    ✅ Similarity computation in {elapsed:.1f}s")
+    print(f"     Similarity computation in {elapsed:.1f}s")
 
-    print("  🔄 Step 4/4: Selecting top-K neighbors per item (window function)...")
+    print("   Step 4/4: Selecting top-K neighbors per item (window function)...")
     start_time = time.time()
 
-    # Create bidirectional similarities (item_i→item_j AND item_j→item_i)
+    # Create bidirectional similarities (item_iitem_j AND item_jitem_i)
     sim_forward = similarity.select(
         F.col("item_i").alias("source"),
         F.col("item_j").alias("target"),
@@ -231,7 +231,7 @@ def compute_cosine_similarity(
     all_similarities = sim_forward.union(sim_reverse)
 
     # Use a window function to rank neighbors and keep top-K per item
-    # Big Data Note: Window functions are distributed — each partition handles
+    # Big Data Note: Window functions are distributed  each partition handles
     # its own subset of items, making this scalable
     window = Window.partitionBy("source").orderBy(F.col("similarity").desc())
 
@@ -245,7 +245,7 @@ def compute_cosine_similarity(
     )
 
     elapsed = time.time() - start_time
-    print(f"    ✅ Top-K selection in {elapsed:.1f}s")
+    print(f"     Top-K selection in {elapsed:.1f}s")
 
     # Uncache intermediate DataFrames to free memory
     ratings_df.unpersist()
@@ -263,28 +263,28 @@ def save_model(
     """
     Save the similarity model in both Parquet and Pickle formats.
 
-    Parquet: Spark-native columnar format — compressed, splittable, scalable.
-    Pickle: Python-native serialization — fast loading for Streamlit serving.
+    Parquet: Spark-native columnar format  compressed, splittable, scalable.
+    Pickle: Python-native serialization  fast loading for Streamlit serving.
 
     Args:
         similarity_df: Spark DataFrame with [item_i, item_j, similarity, n_common]
-        item_metadata: Dict mapping item_id → {title, genres}
+        item_metadata: Dict mapping item_id  {title, genres}
         parquet_path: Path for Parquet output
         pickle_path: Path for Pickle output
     """
     os.makedirs("models", exist_ok=True)
 
-    # ── Save as Parquet (Big Data standard) ──
-    print(f"\n  💾 Saving Parquet to {parquet_path}...")
+    #  Save as Parquet (Big Data standard) 
+    print(f"\n   Saving Parquet to {parquet_path}...")
     start_time = time.time()
 
     similarity_df.coalesce(1).write.mode("overwrite").parquet(parquet_path)
 
     elapsed = time.time() - start_time
-    print(f"    ✅ Parquet saved in {elapsed:.1f}s")
+    print(f"     Parquet saved in {elapsed:.1f}s")
 
-    # ── Convert to Pickle for fast Streamlit loading ──
-    print(f"  💾 Saving Pickle to {pickle_path}...")
+    #  Convert to Pickle for fast Streamlit loading 
+    print(f"   Saving Pickle to {pickle_path}...")
     start_time = time.time()
 
     # Collect to driver (okay for models, NOT for raw data)
@@ -318,7 +318,7 @@ def save_model(
 
     elapsed = time.time() - start_time
     file_size_mb = os.path.getsize(pickle_path) / (1024 * 1024)
-    print(f"    ✅ Pickle saved in {elapsed:.1f}s ({file_size_mb:.1f} MB)")
+    print(f"     Pickle saved in {elapsed:.1f}s ({file_size_mb:.1f} MB)")
 
 
 def run_evaluation(
@@ -337,7 +337,7 @@ def run_evaluation(
     Returns:
         Dictionary of evaluation metrics
     """
-    print("\n  📊 Running evaluation...")
+    print("\n   Running evaluation...")
 
     # Load test data as Pandas (evaluation is relatively lightweight)
     test_df = pd.read_csv(
@@ -362,7 +362,7 @@ def run_evaluation(
 def main() -> None:
     """Main pipeline entry point."""
     parser = argparse.ArgumentParser(
-        description="Amazon CF Recommender — PySpark Offline Pipeline",
+        description="Amazon CF Recommender  PySpark Offline Pipeline",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
@@ -401,41 +401,41 @@ Examples:
 
     args = parser.parse_args()
 
-    # ── Header ───────────────────────────────────────────────────────────
+    #  Header 
     print("=" * 60)
-    print("  🛒 Amazon CF Recommender — PySpark Pipeline")
+    print("   Amazon CF Recommender  PySpark Pipeline")
     print("  Big Data Edition")
     print("=" * 60)
 
     total_start = time.time()
 
-    # ── Step 0: Determine data source ────────────────────────────────────
+    #  Step 0: Determine data source 
     if args.download:
-        print("\n📥 Downloading MovieLens 25M dataset...")
+        print("\n Downloading MovieLens 25M dataset...")
         download_dataset(target_dir="data", full=True)
-        print("\n✅ Download complete! Run with --full to process.")
+        print("\n Download complete! Run with --full to process.")
         return
 
     if args.data_path:
         ratings_path = args.data_path
         movies_path = os.path.join(os.path.dirname(ratings_path), "movies.csv")
     elif args.full:
-        print("\n📥 Checking for full dataset...")
+        print("\n Checking for full dataset...")
         ratings_path = download_dataset(target_dir="data", full=True)
         movies_path = os.path.join(os.path.dirname(ratings_path), "movies.csv")
     else:
         # Default: sample mode
-        print("\n📥 Checking for sample dataset...")
+        print("\n Checking for sample dataset...")
         ratings_path = download_dataset(target_dir="data", full=False)
         movies_path = os.path.join(os.path.dirname(ratings_path), "movies.csv")
 
     if not os.path.exists(ratings_path):
-        print(f"❌ Ratings file not found: {ratings_path}")
+        print(f" Ratings file not found: {ratings_path}")
         print("   Run: python spark_pipeline.py --download")
         sys.exit(1)
 
-    # ── Step 1: Create Spark Session ─────────────────────────────────────
-    print("\n⚡ Step 1: Creating Spark session...")
+    #  Step 1: Create Spark Session 
+    print("\n Step 1: Creating Spark session...")
     spark = create_spark_session(
         app_name="AmazonCFRecommender-Pipeline",
         driver_memory="4g" if args.full else "2g",
@@ -449,8 +449,8 @@ Examples:
     print(f"  Spark UI: {spark_info['ui_url']}")
 
     try:
-        # ── Step 2: Load Data ────────────────────────────────────────────
-        print("\n📂 Step 2: Loading ratings data into Spark...")
+        #  Step 2: Load Data 
+        print("\n Step 2: Loading ratings data into Spark...")
         start = time.time()
 
         sample_frac = None
@@ -473,12 +473,12 @@ Examples:
                     "title": row["title"],
                     "genres": row.get("genres", "General"),
                 }
-            print(f"  📎 Loaded {len(item_metadata):,} movie titles")
+            print(f"   Loaded {len(item_metadata):,} movie titles")
 
-        print(f"  ⏱️  Loaded in {time.time() - start:.1f}s")
+        print(f"    Loaded in {time.time() - start:.1f}s")
 
-        # ── Step 3: Dataset Statistics ───────────────────────────────────
-        print("\n📊 Step 3: Computing dataset statistics...")
+        #  Step 3: Dataset Statistics 
+        print("\n Step 3: Computing dataset statistics...")
         stats = get_dataset_stats(ratings_df)
         print(f"  Total Ratings: {stats['total_ratings']:,}")
         print(f"  Unique Users:  {stats['n_users']:,}")
@@ -486,17 +486,17 @@ Examples:
         print(f"  Sparsity:      {stats['sparsity_pct']}")
         print(f"  Mean Rating:   {stats['mean_rating']}")
 
-        # ── Step 4: Filter Sparse Data ───────────────────────────────────
-        print("\n🔍 Step 4: Filtering sparse data...")
+        #  Step 4: Filter Sparse Data 
+        print("\n Step 4: Filtering sparse data...")
         ratings_df = filter_sparse_data(
             ratings_df,
             min_item_ratings=MIN_RATINGS_PER_ITEM if args.full else 5,
             min_user_ratings=MIN_RATINGS_PER_USER if args.full else 2,
         )
 
-        # ── Step 5: Compute Cosine Similarity ────────────────────────────
-        print("\n🧮 Step 5: Computing item-item cosine similarity (PySpark)...")
-        print("  💡 Monitor progress at http://localhost:4040")
+        #  Step 5: Compute Cosine Similarity 
+        print("\n Step 5: Computing item-item cosine similarity (PySpark)...")
+        print("   Monitor progress at http://localhost:4040")
         start = time.time()
 
         similarity_df = compute_cosine_similarity(
@@ -508,10 +508,10 @@ Examples:
         # Force materialization and count results
         n_pairs = similarity_df.count()
         elapsed = time.time() - start
-        print(f"\n  ✅ Computed {n_pairs:,} similarity pairs in {elapsed:.1f}s")
+        print(f"\n   Computed {n_pairs:,} similarity pairs in {elapsed:.1f}s")
 
-        # ── Step 6: Save Model ───────────────────────────────────────────
-        print("\n💾 Step 6: Saving model...")
+        #  Step 6: Save Model 
+        print("\n Step 6: Saving model...")
         save_model(
             similarity_df=similarity_df,
             item_metadata=item_metadata,
@@ -519,8 +519,8 @@ Examples:
             pickle_path="models/item_similarity.pkl",
         )
 
-        # ── Step 7: Evaluation ───────────────────────────────────────────
-        print("\n📊 Step 7: Evaluating model quality...")
+        #  Step 7: Evaluation 
+        print("\n Step 7: Evaluating model quality...")
         # Load the pickle model for evaluation
         with open("models/item_similarity.pkl", "rb") as f:
             model_data = pickle.load(f)
@@ -534,18 +534,18 @@ Examples:
         # Save evaluation results
         eval_df = pd.DataFrame([eval_results])
         eval_df.to_csv("models/evaluation_results.csv", index=False)
-        print("  💾 Evaluation results saved to models/evaluation_results.csv")
+        print("   Evaluation results saved to models/evaluation_results.csv")
 
     finally:
-        # ── Cleanup ──────────────────────────────────────────────────────
+        #  Cleanup 
         spark.stop()
 
-    # ── Summary ──────────────────────────────────────────────────────────
+    #  Summary 
     total_elapsed = time.time() - total_start
     print("\n" + "=" * 60)
-    print(f"  ✅ Pipeline completed in {total_elapsed:.1f}s")
-    print("  📁 Model saved to: models/")
-    print("  🚀 Next: streamlit run app.py")
+    print(f"   Pipeline completed in {total_elapsed:.1f}s")
+    print("   Model saved to: models/")
+    print("   Next: streamlit run app.py")
     print("=" * 60)
 
 

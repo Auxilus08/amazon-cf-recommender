@@ -1,15 +1,15 @@
 """
-app.py — Streamlit Frontend
-Amazon CF Recommender — Big Data Edition
+app.py  Streamlit Frontend
+Amazon CF Recommender  Big Data Edition
 
 A lightweight, Amazon-inspired product recommendation interface.
 Loads the pre-computed PySpark similarity model and serves fast recommendations.
 
 Tabs:
-    1. Recommendations — Search products and get "Customers also bought" suggestions
-    2. How It Works — Step-by-step algorithm explanation with visuals
-    3. Big Data Pipeline — PySpark architecture and performance metrics
-    4. Evaluation — Precision@K, Recall@K, coverage metrics
+    1. Recommendations  Search products and get "Customers also bought" suggestions
+    2. How It Works  Step-by-step algorithm explanation with visuals
+    3. Big Data Pipeline  PySpark architecture and performance metrics
+    4. Evaluation  Precision@K, Recall@K, coverage metrics
 
 Run: streamlit run app.py
 """
@@ -22,15 +22,15 @@ import pandas as pd
 
 from utils.recommender import ItemBasedCF
 
-# ── Page Configuration ──────────────────────────────────────────────────────
+#  Page Configuration 
 st.set_page_config(
-    page_title="ShopSmart AI — Product Recommendations",
-    page_icon="🛒",
+    page_title="ShopSmart AI  Product Recommendations",
+    page_icon="",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-# ── Custom CSS — Amazon-Inspired Design ─────────────────────────────────────
+#  Custom CSS  Amazon-Inspired Design 
 st.markdown("""
 <style>
     /* Import Google Font */
@@ -224,7 +224,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 
-# ── Model Loading (Cached) ─────────────────────────────────────────────────
+#  Model Loading (Cached) 
 @st.cache_resource(show_spinner=False)
 def load_recommender() -> ItemBasedCF:
     """Load the pre-computed recommendation model."""
@@ -252,27 +252,27 @@ def load_eval_results() -> dict:
     return None
 
 
-# ── Hero Banner ─────────────────────────────────────────────────────────────
+#  Hero Banner 
 def render_hero():
     """Render the main hero banner."""
     st.markdown("""
     <div class="hero-banner">
-        <h1>🛒 ShopSmart AI</h1>
+        <h1> ShopSmart AI</h1>
         <p class="subtitle">
             Intelligent product recommendations powered by Amazon's item-based collaborative filtering algorithm
-            — built with Apache Spark for Big Data scalability
+             built with Apache Spark for Big Data scalability
         </p>
-        <span class="badge">⚡ Processed with PySpark on 25M+ Ratings</span>
+        <span class="badge"> Processed with PySpark on 25M+ Ratings</span>
     </div>
     """, unsafe_allow_html=True)
 
 
-# ── Tab 1: Recommendations ─────────────────────────────────────────────────
+#  Tab 1: Recommendations 
 def render_recommendations_tab(recommender: ItemBasedCF):
     """Render the product recommendations interface."""
 
     # Sidebar Search
-    st.sidebar.markdown("### 🔍 Search Products")
+    st.sidebar.markdown("###  Search Products")
     search_query = st.sidebar.text_input(
         "Find a product",
         placeholder="e.g. Toy Story, Matrix, Forrest Gump",
@@ -283,13 +283,13 @@ def render_recommendations_tab(recommender: ItemBasedCF):
     top_n = st.sidebar.slider("Number of recommendations", 5, 30, 10)
 
     st.sidebar.markdown("---")
-    st.sidebar.markdown("### 📈 Model Stats")
+    st.sidebar.markdown("###  Model Stats")
     model_stats = recommender.get_model_stats()
     st.sidebar.markdown(f"""
     <div class="stat-card" style="text-align: left; padding: 1rem;">
-        <p style="color: #A0AEC0; margin: 0.3rem 0;">🏷️ Total Items: <b style="color: #FF9900;">{model_stats['n_items']:,}</b></p>
-        <p style="color: #A0AEC0; margin: 0.3rem 0;">🔗 Similarity Pairs: <b style="color: #FF9900;">{model_stats['n_pairs']:,}</b></p>
-        <p style="color: #A0AEC0; margin: 0.3rem 0;">📊 Avg Neighbors: <b style="color: #FF9900;">{model_stats['avg_neighbors']}</b></p>
+        <p style="color: #A0AEC0; margin: 0.3rem 0;"> Total Items: <b style="color: #FF9900;">{model_stats['n_items']:,}</b></p>
+        <p style="color: #A0AEC0; margin: 0.3rem 0;"> Similarity Pairs: <b style="color: #FF9900;">{model_stats['n_pairs']:,}</b></p>
+        <p style="color: #A0AEC0; margin: 0.3rem 0;"> Avg Neighbors: <b style="color: #FF9900;">{model_stats['avg_neighbors']}</b></p>
     </div>
     """, unsafe_allow_html=True)
 
@@ -297,7 +297,7 @@ def render_recommendations_tab(recommender: ItemBasedCF):
     col1, col2 = st.columns([1, 1])
 
     with col1:
-        st.markdown("### 🏷️ Select a Product")
+        st.markdown("###  Select a Product")
 
         selected_item = None
 
@@ -334,19 +334,19 @@ def render_recommendations_tab(recommender: ItemBasedCF):
             meta = recommender.item_metadata.get(selected_item, {})
             st.markdown(f"""
             <div class="info-box">
-                <h4>📦 Selected Product</h4>
+                <h4> Selected Product</h4>
                 <p>
                     <b>{meta.get('title', f'Product #{selected_item}')}</b><br>
-                    Category: {meta.get('genres', 'General').replace('|', ' • ')}<br>
+                    Category: {meta.get('genres', 'General').replace('|', '  ')}<br>
                     Product ID: #{selected_item}
                 </p>
             </div>
             """, unsafe_allow_html=True)
 
-    # ── Recommendations Display ──
+    #  Recommendations Display 
     if selected_item:
         st.markdown("---")
-        st.markdown("### 🛍️ Customers Who Bought This Also Bought…")
+        st.markdown("###  Customers Who Bought This Also Bought")
 
         recommendations = recommender.recommend_for_item(selected_item, top_n=top_n)
 
@@ -355,7 +355,7 @@ def render_recommendations_tab(recommender: ItemBasedCF):
             cols = st.columns(2)
             for idx, rec in enumerate(recommendations):
                 with cols[idx % 2]:
-                    genres_display = rec['genres'].replace('|', ' • ')
+                    genres_display = rec['genres'].replace('|', '  ')
                     # Generate a deterministic image placeholder based on item ID
                     img_id = (rec['item_id'] % 1000) + 100
                     st.markdown(f"""
@@ -374,7 +374,7 @@ def render_recommendations_tab(recommender: ItemBasedCF):
             csv_buffer = io.StringIO()
             rec_df.to_csv(csv_buffer, index=False)
             st.download_button(
-                label="📥 Download Recommendations as CSV",
+                label=" Download Recommendations as CSV",
                 data=csv_buffer.getvalue(),
                 file_name="recommendations.csv",
                 mime="text/csv",
@@ -383,11 +383,11 @@ def render_recommendations_tab(recommender: ItemBasedCF):
             st.info("No recommendations available for this product. It may have limited co-occurrence data.")
 
 
-# ── Tab 2: How It Works ────────────────────────────────────────────────────
+#  Tab 2: How It Works 
 def render_how_it_works_tab():
     """Render the algorithm explanation tab."""
 
-    st.markdown("### 🧮 How Item-Based Collaborative Filtering Works")
+    st.markdown("###  How Item-Based Collaborative Filtering Works")
     st.markdown("""
     <div class="info-box">
         <h4>The Core Idea</h4>
@@ -405,7 +405,7 @@ def render_how_it_works_tab():
         (
             "Build the User-Item Matrix",
             "Create a matrix where rows = users, columns = items, and values = ratings. "
-            "With 25M ratings across 160K users × 60K items, this matrix is 99.7% empty (sparse)."
+            "With 25M ratings across 160K users  60K items, this matrix is 99.7% empty (sparse)."
         ),
         (
             "Compute Item Vectors",
@@ -420,12 +420,12 @@ def render_how_it_works_tab():
         (
             "Select Top-K Neighbors",
             "For each item, keep only the K most similar items (we use K=50). "
-            "This reduces storage from O(n²) to O(n×K)."
+            "This reduces storage from O(n) to O(nK)."
         ),
         (
             "Serve Recommendations",
             "When a user selects a product, instantly look up its pre-computed neighbors. "
-            "No computation needed at serving time — just a dictionary lookup!"
+            "No computation needed at serving time  just a dictionary lookup!"
         ),
     ]
 
@@ -441,7 +441,7 @@ def render_how_it_works_tab():
         """, unsafe_allow_html=True)
 
     # Math section
-    st.markdown("#### 📐 The Math")
+    st.markdown("####  The Math")
     st.latex(r"\text{sim}(i, j) = \frac{\vec{r_i} \cdot \vec{r_j}}{||\vec{r_i}|| \times ||\vec{r_j}||} = \frac{\sum_k r_{ki} \cdot r_{kj}}{\sqrt{\sum_k r_{ki}^2} \times \sqrt{\sum_k r_{kj}^2}}")
 
     st.markdown("""
@@ -452,17 +452,17 @@ def render_how_it_works_tab():
     - Result is always between **0** (no similarity) and **1** (identical)
     """)
 
-    st.markdown("#### 🔄 Why Item-Based > User-Based?")
+    st.markdown("####  Why Item-Based > User-Based?")
     comparison_data = {
         "Aspect": ["Scalability", "Stability", "Serving Speed", "Cold Start"],
         "User-Based CF": [
-            "O(users²) × items — slow for many users",
+            "O(users)  items  slow for many users",
             "User preferences change frequently",
             "Must recompute per request",
             "New users have no history",
         ],
         "Item-Based CF (Amazon)": [
-            "O(items²) × users — items << users usually",
+            "O(items)  users  items << users usually",
             "Item relationships are stable",
             "Pre-compute once, serve instantly",
             "New items can be added incrementally",
@@ -471,11 +471,11 @@ def render_how_it_works_tab():
     st.dataframe(pd.DataFrame(comparison_data), width="stretch", hide_index=True)
 
 
-# ── Tab 3: Big Data Pipeline ───────────────────────────────────────────────
+#  Tab 3: Big Data Pipeline 
 def render_pipeline_tab():
     """Render the Big Data pipeline explanation tab."""
 
-    st.markdown("### ⚡ PySpark Big Data Pipeline")
+    st.markdown("###  PySpark Big Data Pipeline")
 
     st.markdown("""
     <div class="info-box">
@@ -490,44 +490,44 @@ def render_pipeline_tab():
     """, unsafe_allow_html=True)
 
     # Architecture Diagram
-    st.markdown("#### 🏗️ Pipeline Architecture")
+    st.markdown("####  Pipeline Architecture")
     st.code("""
-    ┌─────────────────────────────────────────────────────────┐
-    │                  SPARK DRIVER PROGRAM                   │
-    │                  (spark_pipeline.py)                     │
-    ├─────────────────────────────────────────────────────────┤
-    │                                                         │
-    │  Stage 1: LOAD & PARSE                                  │
-    │  ┌──────────┐  ┌──────────┐  ┌──────────┐              │
-    │  │Partition 1│  │Partition 2│  │Partition 3│  ...        │
-    │  │ CSV Rows  │  │ CSV Rows  │  │ CSV Rows  │             │
-    │  └─────┬────┘  └─────┬────┘  └─────┬────┘              │
-    │        └──────────────┼──────────────┘                   │
-    │                       ▼                                  │
-    │  Stage 2: SELF-JOIN (Shuffle)                            │
-    │  ┌──────────────────────────────────────┐                │
-    │  │ (item_i, item_j) pairs per user     │                │
-    │  │ Redistributed by userId across cores │                │
-    │  └──────────────────┬───────────────────┘                │
-    │                     ▼                                    │
-    │  Stage 3: AGGREGATE (Map-Reduce)                         │
-    │  ┌──────────────────────────────────────┐                │
-    │  │ dot_product = Σ(r_i × r_j)          │                │
-    │  │ norm_i = √Σ(r_i²)                   │                │
-    │  │ cosine = dot / (norm_i × norm_j)    │                │
-    │  └──────────────────┬───────────────────┘                │
-    │                     ▼                                    │
-    │  Stage 4: TOP-K (Window Function)                        │
-    │  ┌──────────────────────────────────────┐                │
-    │  │ Keep top-50 neighbors per item       │                │
-    │  └──────────────────┬───────────────────┘                │
-    │                     ▼                                    │
-    │  Output: Parquet + Pickle                                │
-    └─────────────────────────────────────────────────────────┘
+    
+                      SPARK DRIVER PROGRAM                   
+                      (spark_pipeline.py)                     
+    
+                                                             
+      Stage 1: LOAD & PARSE                                  
+                        
+      Partition 1  Partition 2  Partition 3  ...        
+       CSV Rows     CSV Rows     CSV Rows               
+                        
+                               
+                                                             
+      Stage 2: SELF-JOIN (Shuffle)                            
+                      
+       (item_i, item_j) pairs per user                     
+       Redistributed by userId across cores                 
+                      
+                                                             
+      Stage 3: AGGREGATE (Map-Reduce)                         
+                      
+       dot_product = (r_i  r_j)                          
+       norm_i = (r_i)                                   
+       cosine = dot / (norm_i  norm_j)                    
+                      
+                                                             
+      Stage 4: TOP-K (Window Function)                        
+                      
+       Keep top-50 neighbors per item                       
+                      
+                                                             
+      Output: Parquet + Pickle                                
+    
     """, language=None)
 
     # Big Data Concepts
-    st.markdown("#### 📚 Key Big Data Concepts Used")
+    st.markdown("####  Key Big Data Concepts Used")
 
     concepts = {
         "Concept": [
@@ -542,19 +542,19 @@ def render_pipeline_tab():
         ],
         "Explanation": [
             "Spark builds a DAG of operations but doesn't execute until an action (count, save) is called",
-            "Data is split into chunks processed in parallel — we use all CPU cores",
-            "Redistributing data across partitions during joins/aggregations — the most expensive operation",
+            "Data is split into chunks processed in parallel  we use all CPU cores",
+            "Redistributing data across partitions during joins/aggregations  the most expensive operation",
             "Small DataFrames (like norms) are broadcast to all partitions to avoid shuffle",
             "Spark SQL automatically rewrites queries for optimal execution plans",
             "Dynamically adjusts partition sizes and join strategies at runtime based on actual data statistics",
             "10x faster serialization compared to default Java serialization",
-            "Columnar storage with Snappy compression — read only needed columns, skip irrelevant data",
+            "Columnar storage with Snappy compression  read only needed columns, skip irrelevant data",
         ],
     }
     st.dataframe(pd.DataFrame(concepts), use_container_width=True, hide_index=True)
 
     # Scale Comparison
-    st.markdown("#### 📊 Scale Comparison")
+    st.markdown("####  Scale Comparison")
     scale_data = {
         "Metric": ["Dataset Size", "Processing Time", "Parallelism", "Max Scale"],
         "Pandas (Single Machine)": ["~5M ratings", "~30 min", "1 core", "~10GB RAM"],
@@ -565,21 +565,21 @@ def render_pipeline_tab():
 
     st.markdown("""
     <div class="info-box">
-        <h4>💡 Try the Spark UI</h4>
+        <h4> Try the Spark UI</h4>
         <p>
             While running <code>spark_pipeline.py</code>, visit
             <a href="http://localhost:4040" target="_blank" style="color: #FF9900;">http://localhost:4040</a>
-            to see the Spark UI — monitor stages, tasks, shuffles, and the DAG visualization in real-time!
+            to see the Spark UI  monitor stages, tasks, shuffles, and the DAG visualization in real-time!
         </p>
     </div>
     """, unsafe_allow_html=True)
 
 
-# ── Tab 4: Evaluation ──────────────────────────────────────────────────────
+#  Tab 4: Evaluation 
 def render_evaluation_tab():
     """Render the evaluation metrics tab."""
 
-    st.markdown("### 📊 Model Evaluation")
+    st.markdown("###  Model Evaluation")
 
     eval_results = load_eval_results()
 
@@ -618,31 +618,31 @@ def render_evaluation_tab():
 
     # Metric explanations
     st.markdown("---")
-    st.markdown("#### 📖 Understanding the Metrics")
+    st.markdown("####  Understanding the Metrics")
 
     st.markdown("""
     | Metric | Formula | What It Measures | Good Value |
     |--------|---------|-----------------|------------|
-    | **Precision@K** | `\\|recommended ∩ relevant\\| / K` | Accuracy of recommendations | > 0.20 |
-    | **Recall@K** | `\\|recommended ∩ relevant\\| / \\|relevant\\|` | Completeness of recommendations | > 0.10 |
+    | **Precision@K** | `\\|recommended  relevant\\| / K` | Accuracy of recommendations | > 0.20 |
+    | **Recall@K** | `\\|recommended  relevant\\| / \\|relevant\\|` | Completeness of recommendations | > 0.10 |
     | **NDCG@K** | Discounted cumulative gain (normalized) | Ranking quality | > 0.30 |
     | **Coverage** | `\\|unique recommended\\| / \\|all items\\|` | Diversity of recommendations | > 0.50 |
     """)
 
     st.markdown("""
     <div class="info-box">
-        <h4>💡 About Evaluation</h4>
+        <h4> About Evaluation</h4>
         <p>
             We evaluate using a <b>temporal hold-out</b> approach: for each user,
             the first 70% of their ratings are used to generate recommendations,
             and the last 30% are the "ground truth" we compare against.
-            Items rated ≥ 4.0 in the held-out set are considered "relevant."
+            Items rated  4.0 in the held-out set are considered "relevant."
         </p>
     </div>
     """, unsafe_allow_html=True)
 
 
-# ── Main App ────────────────────────────────────────────────────────────────
+#  Main App 
 def main():
     """Main application entry point."""
 
@@ -654,7 +654,7 @@ def main():
 
     if recommender is None:
         st.error(
-            "⚠️ **Model not found!** Please run the PySpark pipeline first:\n\n"
+            " **Model not found!** Please run the PySpark pipeline first:\n\n"
             "```bash\npython spark_pipeline.py --sample\n```\n\n"
             "This will download sample data and build the recommendation model."
         )
@@ -664,10 +664,10 @@ def main():
 
     # Tab Navigation
     tab1, tab2, tab3, tab4 = st.tabs([
-        "🛍️ Recommendations",
-        "🧮 How It Works",
-        "⚡ Big Data Pipeline",
-        "📊 Evaluation",
+        " Recommendations",
+        " How It Works",
+        " Big Data Pipeline",
+        " Evaluation",
     ])
 
     with tab1:

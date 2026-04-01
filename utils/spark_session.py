@@ -1,6 +1,6 @@
 """
-spark_session.py — Spark Session Factory
-Amazon CF Recommender — Big Data Edition
+spark_session.py  Spark Session Factory
+Amazon CF Recommender  Big Data Edition
 
 Creates and configures an optimized SparkSession for local-mode processing.
 In production, this would connect to a YARN/Mesos/K8s cluster;
@@ -50,16 +50,16 @@ def create_spark_session(
         .config("spark.executor.memory", driver_memory)
         # Shuffle optimization (affects join/groupBy performance)
         .config("spark.sql.shuffle.partitions", str(shuffle_partitions))
-        # Adaptive Query Execution — Spark 3.x auto-optimizes at runtime
+        # Adaptive Query Execution  Spark 3.x auto-optimizes at runtime
         .config("spark.sql.adaptive.enabled", "true")
         .config("spark.sql.adaptive.coalescePartitions.enabled", "true")
-        # Serialization — Kryo is 10x faster than default Java serialization
+        # Serialization  Kryo is 10x faster than default Java serialization
         .config("spark.serializer", "org.apache.spark.serializer.KryoSerializer")
         # Arrow optimization for Pandas <-> Spark DataFrame conversions
         .config("spark.sql.execution.arrow.pyspark.enabled", "true")
         # Parquet optimization
         .config("spark.sql.parquet.compression.codec", "snappy")
-        # Broadcast join threshold (10MB — auto-broadcast small tables)
+        # Broadcast join threshold (10MB  auto-broadcast small tables)
         .config("spark.sql.autoBroadcastJoinThreshold", str(10 * 1024 * 1024))
         # Suppress verbose Spark logs
         .config("spark.ui.showConsoleProgress", "true")

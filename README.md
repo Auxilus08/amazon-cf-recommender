@@ -105,3 +105,23 @@ amazon-cf-recommender/
 ## License
 
 This project is licensed under the MIT License.
+
+## Deployment
+
+The easiest and free way to deploy this project is using **Streamlit Community Cloud**.
+
+### Prerequisites
+
+1. Your code must be pushed to a public GitHub repository.
+
+### Steps to Deploy
+
+1. Go to [Streamlit Community Cloud](https://share.streamlit.io/).
+2. Click on **Continue with GitHub** to log in and connect your GitHub account.
+3. Click on the **New app** button.
+4. Select your repository: `Auxilus08/amazon-cf-recommender`
+5. Ensure the **Main file path** is set to `app.py`.
+6. Click **Deploy!**
+
+Your application will be live in a few minutes and you will get a shareable URL. 
+Note: The Streamlit Community Cloud has memory limits, so it is recommended to push the much smaller pre-computed models (like `models/item_similarity.pkl`) to GitHub rather than running the full PySpark pipeline on the cloud server. Make sure to run `python spark_pipeline.py --sample` locally first and commit the `models/` directory.

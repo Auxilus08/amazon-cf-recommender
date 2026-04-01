@@ -1,5 +1,5 @@
 """
-Amazon CF Recommender — Big Data Edition
+Amazon CF Recommender  Big Data Edition
 Utils Package
 
 This package contains utility modules for the recommendation engine:

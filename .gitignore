@@ -3,6 +3,7 @@ __pycache__/
 *.py[cod]
 *$py.class
 *.so
+*.egg
 *.egg-info/
 dist/
 build/
@@ -12,6 +13,10 @@ build/
 venv/
 .venv/
 env/
+.env
+
+# Streamlit
+.streamlit/secrets.toml
 
 # IDE
 .vscode/
@@ -29,18 +34,14 @@ spark-warehouse/
 metastore_db/
 derby.log
 
-# Large data files (keep sample, ignore full dataset)
-data/ml-25m/
-data/ml-25m.zip
-data/ratings_full.csv
-
-# Model files (regenerate with spark_pipeline.py)
-# Uncomment below if you want to track pre-computed models in git:
-# models/item_similarity.parquet/
-# models/item_similarity.pkl
-
 # Jupyter
 .ipynb_checkpoints/
+
+# Data and Models
+data/*
+!data/.gitkeep
+models/*
+!models/.gitkeep
 
 # Logs
 *.log

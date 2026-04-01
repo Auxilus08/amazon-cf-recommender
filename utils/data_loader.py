@@ -1,6 +1,6 @@
 """
-data_loader.py — Data Loading & Preprocessing Utilities
-Amazon CF Recommender — Big Data Edition
+data_loader.py  Data Loading & Preprocessing Utilities
+Amazon CF Recommender  Big Data Edition
 
 Handles loading MovieLens data into Spark DataFrames, downloading the full
 25M dataset, creating sample subsets, and generating product metadata.
@@ -31,11 +31,11 @@ from pyspark.sql.types import (
 )
 
 
-# ── MovieLens Dataset URLs ──────────────────────────────────────────────────
+#  MovieLens Dataset URLs 
 MOVIELENS_25M_URL = "https://files.grouplens.org/datasets/movielens/ml-25m.zip"
 MOVIELENS_SMALL_URL = "https://files.grouplens.org/datasets/movielens/ml-latest-small.zip"
 
-# ── Predefined Schema (avoids expensive schema inference on large CSVs) ─────
+#  Predefined Schema (avoids expensive schema inference on large CSVs) 
 RATINGS_SCHEMA = StructType([
     StructField("userId", IntegerType(), nullable=False),
     StructField("movieId", IntegerType(), nullable=False),
@@ -49,28 +49,28 @@ MOVIES_SCHEMA = StructType([
     StructField("genres", StringType(), nullable=True),
 ])
 
-# ── Product Name Templates (Amazon-style branding) ──────────────────────────
+#  Product Name Templates (Amazon-style branding) 
 PRODUCT_CATEGORIES = {
-    "Action": "🎮 Gaming & Action",
-    "Adventure": "🌍 Travel & Adventure",
-    "Animation": "🎨 Art & Design",
-    "Children": "🧒 Kids & Family",
-    "Comedy": "😄 Entertainment",
-    "Crime": "🔍 Mystery & Thriller",
-    "Documentary": "📚 Education & Learning",
-    "Drama": "🎭 Lifestyle & Drama",
-    "Fantasy": "✨ Fantasy & Imagination",
-    "Film-Noir": "🎬 Classic Cinema",
-    "Horror": "👻 Horror & Suspense",
-    "Musical": "🎵 Music & Audio",
-    "Mystery": "🔎 Mystery & Detective",
-    "Romance": "💕 Romance & Relationships",
-    "Sci-Fi": "🚀 Science & Technology",
-    "Thriller": "⚡ Thriller & Suspense",
-    "War": "⚔️ History & War",
-    "Western": "🤠 Western & Outdoors",
-    "(no genres listed)": "📦 General Products",
-    "IMAX": "🖥️ Premium Display",
+    "Action": " Gaming & Action",
+    "Adventure": " Travel & Adventure",
+    "Animation": " Art & Design",
+    "Children": " Kids & Family",
+    "Comedy": " Entertainment",
+    "Crime": " Mystery & Thriller",
+    "Documentary": " Education & Learning",
+    "Drama": " Lifestyle & Drama",
+    "Fantasy": " Fantasy & Imagination",
+    "Film-Noir": " Classic Cinema",
+    "Horror": " Horror & Suspense",
+    "Musical": " Music & Audio",
+    "Mystery": " Mystery & Detective",
+    "Romance": " Romance & Relationships",
+    "Sci-Fi": " Science & Technology",
+    "Thriller": " Thriller & Suspense",
+    "War": " History & War",
+    "Western": " Western & Outdoors",
+    "(no genres listed)": " General Products",
+    "IMAX": " Premium Display",
 }
 
 
@@ -101,12 +101,12 @@ def download_dataset(
     ratings_path = os.path.join(extract_dir, "ratings.csv")
     if os.path.exists(ratings_path):
         if verbose:
-            print(f"  ✅ Dataset already exists at {ratings_path}")
+            print(f"   Dataset already exists at {ratings_path}")
         return ratings_path
 
     if verbose:
         size_label = "25M (~250MB)" if full else "Small (~1MB)"
-        print(f"  📥 Downloading MovieLens {size_label} dataset...")
+        print(f"   Downloading MovieLens {size_label} dataset...")
 
     # Stream download with progress
     response = requests.get(url, stream=True)
@@ -120,10 +120,10 @@ def download_dataset(
             downloaded += len(chunk)
             if verbose and total_size > 0:
                 pct = (downloaded / total_size) * 100
-                print(f"\r  ⏬ {pct:.1f}% ({downloaded // (1024*1024)}MB)", end="")
+                print(f"\r   {pct:.1f}% ({downloaded // (1024*1024)}MB)", end="")
 
     if verbose:
-        print("\n  📂 Extracting...")
+        print("\n   Extracting...")
 
     # Extract ZIP
     with zipfile.ZipFile(zip_path, "r") as zf:
@@ -133,7 +133,7 @@ def download_dataset(
     os.remove(zip_path)
 
     if verbose:
-        print(f"  ✅ Dataset ready at {extract_dir}")
+        print(f"   Dataset ready at {extract_dir}")
 
     return ratings_path
 
@@ -157,7 +157,7 @@ def load_ratings_spark(
         spark: Active SparkSession
         file_path: Path to ratings CSV
         num_partitions: Number of partitions (default: 2x cores)
-        sample_fraction: Fraction of data to sample (0.0–1.0)
+        sample_fraction: Fraction of data to sample (0.01.0)
 
     Returns:
         Spark DataFrame with columns [userId, movieId, rating, timestamp]
@@ -175,7 +175,7 @@ def load_ratings_spark(
         df = df.sample(fraction=sample_fraction, seed=42)
 
     # Repartition for optimal parallelism
-    # Rule of thumb: 2–4 partitions per CPU core
+    # Rule of thumb: 24 partitions per CPU core
     if num_partitions is not None:
         df = df.repartition(num_partitions)
 
@@ -243,7 +243,7 @@ def load_movies_pandas(file_path: str) -> pd.DataFrame:
 def get_product_name(title: str) -> str:
     """
     Convert a movie title to an Amazon-style product name.
-    Example: "Toy Story (1995)" → "Toy Story — Premium Edition"
+    Example: "Toy Story (1995)"  "Toy Story  Premium Edition"
 
     Args:
         title: Original movie title
@@ -273,10 +273,10 @@ def get_product_category(genres: str) -> str:
         Primary product category with emoji
     """
     if not genres or genres == "(no genres listed)":
-        return "📦 General Products"
+        return " General Products"
 
     primary_genre = genres.split("|")[0]
-    return PRODUCT_CATEGORIES.get(primary_genre, "📦 General Products")
+    return PRODUCT_CATEGORIES.get(primary_genre, " General Products")
 
 
 def create_sample_csv(
@@ -301,7 +301,7 @@ def create_sample_csv(
     df = pd.read_csv(source_path, nrows=n_rows)
     df.to_csv(output_path, index=False)
 
-    print(f"  ✅ Sample dataset created: {output_path} ({len(df):,} rows)")
+    print(f"   Sample dataset created: {output_path} ({len(df):,} rows)")
     return output_path
 
 

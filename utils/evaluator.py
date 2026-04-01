@@ -1,6 +1,6 @@
 """
-evaluator.py — Recommendation Quality Evaluator
-Amazon CF Recommender — Big Data Edition
+evaluator.py  Recommendation Quality Evaluator
+Amazon CF Recommender  Big Data Edition
 
 Computes standard recommendation system evaluation metrics:
 - Precision@K: Of the K recommended items, how many are relevant?
@@ -41,9 +41,9 @@ class RecommenderEvaluator:
         k: int = 10,
     ) -> float:
         """
-        Precision@K — What fraction of top-K recommendations are relevant?
+        Precision@K  What fraction of top-K recommendations are relevant?
 
-        Formula: Precision@K = |{recommended ∩ relevant}| / K
+        Formula: Precision@K = |{recommended  relevant}| / K
 
         A relevant item is one the user actually rated >= 4.0 in the test set.
 
@@ -69,9 +69,9 @@ class RecommenderEvaluator:
         k: int = 10,
     ) -> float:
         """
-        Recall@K — What fraction of relevant items appear in top-K?
+        Recall@K  What fraction of relevant items appear in top-K?
 
-        Formula: Recall@K = |{recommended ∩ relevant}| / |relevant|
+        Formula: Recall@K = |{recommended  relevant}| / |relevant|
 
         Args:
             recommended: Ordered list of recommended item IDs
@@ -95,13 +95,13 @@ class RecommenderEvaluator:
         k: int = 10,
     ) -> float:
         """
-        NDCG@K — Normalized Discounted Cumulative Gain.
+        NDCG@K  Normalized Discounted Cumulative Gain.
 
         Measures ranking quality: are relevant items ranked higher?
         Gain is discounted logarithmically based on position.
 
         Formula:
-            DCG@K = Σ (rel_i / log2(i + 1)) for i in 1..K
+            DCG@K =  (rel_i / log2(i + 1)) for i in 1..K
             NDCG@K = DCG@K / IDCG@K
 
         where IDCG@K is the DCG of the ideal ranking.
@@ -141,7 +141,7 @@ class RecommenderEvaluator:
         """
         Root Mean Square Error between predicted and actual ratings.
 
-        Formula: RMSE = √(Σ(predicted - actual)² / N)
+        Formula: RMSE = ((predicted - actual) / N)
 
         Args:
             predictions: List of (predicted_rating, actual_rating) tuples
@@ -161,7 +161,7 @@ class RecommenderEvaluator:
         total_items: int,
     ) -> float:
         """
-        Catalog Coverage — What fraction of the item catalog can be recommended?
+        Catalog Coverage  What fraction of the item catalog can be recommended?
 
         High coverage means the recommender doesn't just recommend popular items.
         Low coverage indicates a "popularity bias" problem.
@@ -285,7 +285,7 @@ class RecommenderEvaluator:
         if not self.results:
             return "No evaluation results available. Run evaluate_model() first."
 
-        lines = ["📊 Evaluation Results", "=" * 40]
+        lines = [" Evaluation Results", "=" * 40]
         for metric, value in self.results.items():
             if isinstance(value, float):
                 lines.append(f"  {metric:>20s}: {value:.4f}")
